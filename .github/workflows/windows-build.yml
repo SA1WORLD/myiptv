@@ -1,0 +1,34 @@
+name: Build Windows EXE
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'client/**'
+      - '.github/workflows/windows-build.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install dependencies
+        run: npm install --include=dev --ignore-scripts=false --foreground-scripts
+      - name: Verify Electron
+        run: npx electron --version
+      - name: Build installer
+        run: npm run build -- --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ALKHULAIFI-IPTV-PRO-V2-Windows
+          path: client/dist/*.exe
+          if-no-files-found: error
+          retention-days: 30
