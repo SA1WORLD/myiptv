@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: '24'
       - name: Install dependencies
-        run: npm install --include=dev --ignore-scripts=false --foreground-scripts
+        run: npm ci --include=dev --ignore-scripts=false --foreground-scripts
       - name: Verify Electron
         run: npx electron --version
       - name: Smoke-test Electron on Windows

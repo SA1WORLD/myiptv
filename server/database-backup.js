@@ -16,7 +16,7 @@ async function backup(filename, url) {
   const file = await open(filename, 'wx', 0o600);
   try {
     await run('pg_dump', ['--format=custom', '--no-owner', '--no-acl'], {
-      env: { ...process.env, PGDATABASE: url },
+      env: pgEnvironment(url),
       stdio: ['ignore', file.fd, 'ignore']
     });
     await file.sync();
@@ -53,8 +53,9 @@ function pgEnvironment(value) {
   const url = new URL(value);
   const env = {
     ...process.env,
-    PGHOST: url.hostname,
+    PGHOST: url.hostname.replace(/^\[|\]$/g, ''),
     PGPORT: url.port || '5432',
+    PGDATABASE: decodeURIComponent(url.pathname.slice(1)),
     PGUSER: decodeURIComponent(url.username),
     PGPASSWORD: decodeURIComponent(url.password)
   };

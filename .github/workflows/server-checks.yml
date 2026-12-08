@@ -1,0 +1,45 @@
+name: Test V4 server and backup
+on:
+  push:
+    branches: [main, admin-pro-v4]
+    paths: ['server/**', '.github/workflows/server-checks.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: tests-only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:tests-only@127.0.0.1:5432/postgres
+      PGPASSWORD: tests-only
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: node --test test/*.js
+      - name: Verify backup, isolated restore and occupied target guard
+        run: |
+          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -c 'CREATE DATABASE restored'
+          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE TABLE fixture (value text); INSERT INTO fixture VALUES ('legacy')"
+          DATABASE_URL="$TEST_DATABASE_URL" node database-backup.js backup "$RUNNER_TEMP/test.dump"
+          export RESTORE_DATABASE_URL="postgresql://postgres:tests-only@127.0.0.1:5432/restored"
+          node database-backup.js restore "$RUNNER_TEMP/test.dump"
+          test "$(psql "$RESTORE_DATABASE_URL" -Atc 'SELECT value FROM fixture')" = legacy
+          if node database-backup.js restore "$RUNNER_TEMP/test.dump"; then exit 1; fi
