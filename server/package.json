@@ -1,1 +1,13 @@
-{"name":"alkhulaifi-cloud","version":"2.0.0","scripts":{"start":"node server.js"},"dependencies":{"pg":"^8.13.0"},"engines":{"node":">=22"}}
+{
+  "name": "alkhulaifi-cloud",
+  "version": "4.0.0",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "pg": "^8.13.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

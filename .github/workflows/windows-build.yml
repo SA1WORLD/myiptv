@@ -2,7 +2,7 @@ name: Build Windows EXE
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, admin-pro-v4]
     paths:
       - 'client/**'
       - '.github/workflows/windows-build.yml'
@@ -24,11 +24,21 @@ jobs:
         run: npm install --include=dev --ignore-scripts=false --foreground-scripts
       - name: Verify Electron
         run: npx electron --version
+      - name: Smoke-test Electron on Windows
+        shell: pwsh
+        run: |
+          $env:ALKHULAIFI_TEST_PROFILE = Join-Path $env:RUNNER_TEMP 'alkhulaifi-smoke'
+          $process = Start-Process -FilePath 'node_modules/electron/dist/electron.exe' -ArgumentList '.', '--smoke-test' -PassThru
+          if (-not $process.WaitForExit(30000)) {
+            $process.Kill()
+            throw 'Electron smoke test timed out'
+          }
+          if ($process.ExitCode -ne 0) { throw "Electron smoke test failed ($($process.ExitCode))" }
       - name: Build installer
         run: npm run build -- --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: ALKHULAIFI-IPTV-PRO-V2-Windows
+          name: ALKHULAIFI-IPTV-PRO-V4-Windows
           path: client/dist/*.exe
           if-no-files-found: error
           retention-days: 30
