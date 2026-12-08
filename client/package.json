@@ -1,0 +1,25 @@
+{
+  "name": "alkhulaifi-iptv-pro",
+  "version": "2.0.0",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "dependencies": {
+    "hls.js": "^1.6.0"
+  },
+  "build": {
+    "appId": "com.alkhulaifi.iptv",
+    "productName": "ALKHULAIFI IPTV PRO",
+    "win": {
+      "target": "nsis"
+    }
+  },
+  "description": "ALKHULAIFI IPTV PRO",
+  "author": "ALKHULAIFI"
+}
